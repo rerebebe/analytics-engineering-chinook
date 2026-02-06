@@ -1,0 +1,25 @@
+# Documents and tests your intermediate models (the transformations between staging and marts
+
+version: 2
+
+models:
+  - name: int_tracks_enriched
+    description: "Joins tracks with album, artist, and genre info. Grain: 1 row per track."
+    columns:
+      - name: track_id
+        description: "Primary key of the track."
+        tests:
+          - unique
+          - not_null
+      - name: unit_price
+        tests:
+          - not_null
+      - name: duration_s
+        tests:
+          - not_null
+      - name: album_title
+        tests: 
+          - not_null
+      - name: artist_name
+        tests: 
+          - not_null

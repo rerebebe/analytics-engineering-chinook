@@ -1,0 +1,68 @@
+version: 2
+
+models:
+  - name: dim_customer
+    description: "One row per customer. Contains PII and geographic attributes."
+    columns:
+      - name: customer_key
+        description: "Surrogate Key (MD5 hash of customer_id)"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_tracks
+    description: "One row per track. Enriched with Artist, Album, and Genre info."
+    columns:
+      - name: track_key
+        description: "Surrogate Key (MD5 hash of track_id)"
+        tests:
+          - unique
+          - not_null
+
+  - name: dim_date
+    description: "One row per date."
+    columns:
+      - name: date_day
+        description: "Surrogate Key (MD5 hash of date_day)"
+        tests:
+          - unique
+          - not_null
+  
+
+
+  - name: fct_invoice_lines
+    description: "Grain: One row per invoice line item."
+    columns:
+      - name: invoice_line_key
+        tests:
+          - unique
+          - not_null
+
+      - name: track_key
+        description: "Links to dim_tracks"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_tracks')
+              field: track_key
+
+      - name: customer_key
+        description: "Links to dim_customer"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_customer')
+              field: customer_key
+
+      - name: invoice_date
+        description: "Links to dim_date"
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_date')
+              field: date_day
+
+      - name: line_item_amount
+        description: "Monetary amount for the invoice line item."
+        tests:
+          - not_null

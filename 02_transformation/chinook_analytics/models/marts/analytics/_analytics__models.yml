@@ -1,0 +1,87 @@
+version: 2
+
+models:
+  - name: mart_monthly_revenue
+    description: "Executive-level summary with month-over-month growth."
+    columns:
+      - name: year_actual
+        description: "The year of the revenue data."
+        tests:
+          - not_null
+
+      - name: month_of_year
+        description: "The month of the revenue data."
+        tests:
+          - not_null
+
+      - name: month_name
+        description: "The full name of the month (e.g., January)."
+        tests:
+          - not_null
+
+      - name: total_revenue
+        description: "Total revenue for the month."
+        tests:
+          - not_null
+
+  - name: obt_sales_performance
+    description: >
+      **The 'One Big Table' (OBT) for Chinook Sales.**
+      
+      This model is the primary source for all business intelligence and executive reporting. 
+      It is a wide, denormalized table at the grain of one row per invoice line item.
+      
+      **Source Data:** Joins `fct_invoice_lines` with `dim_tracks`, `dim_customers`, and `dim_date`.
+    # config:
+    #   tags: ['analytics', 'bi_ready', 'consumption']
+
+    columns:
+      # --- PRIMARY KEYS & IDENTIFIERS ---
+      - name: invoice_line_key
+        description: "The unique identifier for each invoice line item."
+        tests:
+          - unique
+          - not_null
+
+      # --- DATE ATTRIBUTES ---
+      - name: invoice_date
+        description: "The date the invoice was generated."
+        tests:
+          - not_null
+
+      - name: quarter_actual
+        description: "The fiscal quarter."
+        tests:
+          - accepted_values:
+              values: [1, 2, 3, 4]
+
+      # --- PRODUCT DATA ---
+      - name: track_name
+        description: "The title of the music track sold."
+        tests:
+          - not_null
+
+      - name: genre_name
+        description: "The genre of the music track."
+        tests:
+          - not_null
+
+      # --- CUSTOMER DATA ---
+      - name: customer_name
+        description: "The full name of the customer who made the purchase."
+      
+      - name: customer_country
+        description: "The country of residence for the customer."
+        tests:
+          - not_null
+
+      # --- QUANTITATIVE MEASURES ---
+      - name: quantity
+        description: "The number of units sold for this track."
+        tests:
+          - not_null
+
+      - name: line_item_amount
+        description: "The total revenue for this line item (unit_price * quantity)."
+        tests:
+          - not_null

@@ -1,0 +1,99 @@
+# for testing the source configuration and data quality
+
+version: 2
+
+sources:
+  - name: chinook
+    database: CHINOOK
+    schema: RAW
+    tables:
+      - name: TRACK
+        columns:
+          - name: '"TrackId"'
+            tests:
+              - unique
+              - not_null
+          - name: '"AlbumId"'
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('chinook', 'ALBUM')
+                    field: '"AlbumId"'
+          - name: '"GenreId"'
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('chinook', 'GENRE')
+                    field: '"GenreId"'
+
+      - name: ALBUM
+        columns:
+          - name: '"AlbumId"'
+            tests:
+              - unique
+              - not_null
+          - name: '"ArtistId"'
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('chinook', 'ARTIST')
+                    field: '"ArtistId"'
+
+      - name: CUSTOMER
+        columns:
+          - name: '"CustomerId"'
+            tests:
+              - unique
+              - not_null
+
+      - name: ARTIST
+        columns:
+          - name: '"ArtistId"'
+            tests:
+              - unique
+              - not_null
+
+      - name: GENRE
+        columns:
+          - name: '"GenreId"'
+            tests:
+              - unique
+              - not_null   
+
+      - name: INVOICE
+        columns:
+          - name: '"InvoiceId"'
+            tests:
+              - unique
+              - not_null
+          - name: '"CustomerId"'
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('chinook', 'CUSTOMER')
+                    field: '"CustomerId"'
+
+      - name: INVOICELINE
+        columns:
+          - name: '"InvoiceLineId"'
+            tests:
+              - unique
+              - not_null
+          - name: '"InvoiceId"'
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('chinook', 'INVOICE')
+                    field: '"InvoiceId"'
+          - name: '"TrackId"'
+            tests:
+              - relationships:
+                  arguments:
+                    to: source('chinook', 'TRACK')
+                    field: '"TrackId"'
+
+
+      # - name: employee
+      # - name: mediatype
+      # - name: playlist
+      # - name: playlisttrack
